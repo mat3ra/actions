@@ -91,7 +91,8 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
         package-directory: ${{ inputs.package-directory }}
-        use-legacy-peer-deps: ${{ contains(inputs.npm-options, '--legacy-peer-deps') && 'true' || '' }}
+        use-legacy-peer-deps: >-
+          ${{ contains(inputs.npm-options, '--legacy-peer-deps') && 'true' || '' }}
     - name: Build
       shell: bash -l {0}
       run: cd ${{ inputs.package-directory }} && npm run build --if-present
