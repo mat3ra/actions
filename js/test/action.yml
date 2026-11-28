@@ -24,11 +24,13 @@ inputs:
   package-directory:
     description: |
       Directory containing the package.json file dictating what to test.
-      Also calls js/validate action forwarding this parameter as package-directory.
+      Also forwarded to the js/validate action when run-validation is enabled.
     required: false
     default: .
-  skip-validation:
-    description: Whether to run the validation action
+  run-validation:
+    description: |
+      Whether to run the js/validate action (package.json check + eslint) before build/test.
+      Opt-in: most consumers call js/validate as a separate step instead.
     required: false
     default: 'false'
   meteor-version:
@@ -83,14 +85,16 @@ runs:
       shell: bash -l {0}
       working-directory: ${{ inputs.package-directory }}
       run: ${{ inputs.post-npm-install }}
+    - name: Validate
+      if: inputs.run-validation == 'true'
+      uses: mat3ra/actions/js/validate@main
+      with:
+        node-version: ${{ inputs.node-version }}
+        package-directory: ${{ inputs.package-directory }}
+        use-legacy-peer-deps: ${{ contains(inputs.npm-options, '--legacy-peer-deps') && 'true' || '' }}
     - name: Build
       shell: bash -l {0}
       run: cd ${{ inputs.package-directory }} && npm run build --if-present
     - name: Test
       shell: bash -l {0}
       run: cd ${{ inputs.package-directory }} && npm test
-    - name: Validate
-      if: inputs.skip-validation != 'true'
-      uses: mat3ra/actions/js/validate@main
-      with:
-        package-directory: ${{ inputs.package-directory }}
