@@ -90,8 +90,7 @@ runs:
       shell: bash -l {0}
       run: cd ${{ inputs.package-directory }} && npm test
     - name: Validate
-      if: inputs.skip-validation != 'false'
+      if: inputs.skip-validation != 'true'
       uses: mat3ra/actions/js/validate@main
       with:
         package-directory: ${{ inputs.package-directory }}
-
